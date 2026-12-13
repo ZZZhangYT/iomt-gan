@@ -1,0 +1,60 @@
+{
+  "dataset": "wustl",
+  "class_names": [
+    "Normal",
+    "Attack"
+  ],
+  "feature_names": [
+    "SrcBytes",
+    "DstBytes",
+    "SrcLoad",
+    "DstLoad",
+    "SrcGap",
+    "DstGap",
+    "SIntPkt",
+    "DIntPkt",
+    "SIntPktAct",
+    "DIntPktAct",
+    "SrcJitter",
+    "DstJitter",
+    "sMaxPktSz",
+    "dMaxPktSz",
+    "sMinPktSz",
+    "dMinPktSz",
+    "Dur",
+    "Trans",
+    "TotPkts",
+    "TotBytes",
+    "Load",
+    "Loss",
+    "pLoss",
+    "pSrcLoss",
+    "pDstLoss",
+    "Rate"
+  ],
+  "biometric_names": [
+    "Temp",
+    "SpO2",
+    "Pulse_Rate",
+    "SYS",
+    "DIA",
+    "Heart_rate",
+    "Resp_Rate",
+    "ST"
+  ],
+  "identifier_names": [
+    "SrcAddr",
+    "DstAddr",
+    "Sport",
+    "Dport",
+    "SrcMac",
+    "DstMac",
+    "Packet_num"
+  ],
+  "rows_raw": 16318,
+  "rows_invalid": 0,
+  "rows_duplicate_removed": 0,
+  "rows_conflicting_labels": 0,
+  "rows_final": 16318,
+  "sha256": "8dcd3d9519bb67a56dcefca93844b0fb63445ece014a8fa46e9c2c3e1294e7f0"
+}

@@ -1,0 +1,42 @@
+{
+  "seed": 71,
+  "n_train": 11422,
+  "n_val": 1632,
+  "n_test": 3264,
+  "train_counts": [
+    9990,
+    1432
+  ],
+  "val_counts": [
+    1427,
+    205
+  ],
+  "test_counts": [
+    2855,
+    409
+  ],
+  "features_used": [
+    "SrcBytes",
+    "DstBytes",
+    "SrcLoad",
+    "DstLoad",
+    "SIntPkt",
+    "DIntPkt",
+    "SIntPktAct",
+    "SrcJitter",
+    "DstJitter",
+    "sMaxPktSz",
+    "dMaxPktSz",
+    "sMinPktSz",
+    "Dur",
+    "TotPkts",
+    "TotBytes",
+    "Load",
+    "Loss",
+    "pLoss",
+    "pSrcLoss",
+    "pDstLoss",
+    "Rate"
+  ],
+  "data_sha256": "8dcd3d9519bb67a56dcefca93844b0fb63445ece014a8fa46e9c2c3e1294e7f0"
+}

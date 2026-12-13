@@ -1,0 +1,48 @@
+# Pipeline test on generated data. Its numbers must never be used in the paper.
+inherit: default.yaml
+
+project:
+  seeds: [11, 23, 37]
+  is_smoke: true
+  device: cpu
+
+paths:
+  raw: data/smoke/raw
+  interim: data/smoke/interim
+  processed: data/smoke/processed
+  results: results/smoke
+
+data:
+  ciciomt2024:
+    max_train_per_class: 2000
+
+rf:
+  n_estimators: 50
+
+gbdt:
+  max_iter: 20
+
+classifier:
+  max_epochs: 12
+  patience: 4
+
+gan:
+  iterations: 300
+
+transmission:
+  iterations: 3000
+  warmup_iterations: 500
+  attack_epochs: 40
+  attack_patience: 8
+  tamper_trials: 200
+  trace_points: 200
+
+overhead:
+  repetitions: 200
+  warmup: 20
+
+tuning:
+  detection:
+    gan.lambda_cls: [1.0, 2.0]
+  transmission:
+    transmission.lambda_eve: [1.0, 2.0]

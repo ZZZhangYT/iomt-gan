@@ -1,0 +1,132 @@
+# Fixed before the final experiments. Do not change seeds or the primary metric afterwards.
+project:
+  name: iomt-gan
+  # Extended from five to ten seeds on 2026-12-12, before any run of the five added seeds, so
+  # that the exact sign-flip permutation test can reach the 0.05 level (its smallest attainable
+  # p value is 2/2^n: 0.0625 for n = 5, 0.002 for n = 10). No other setting was changed.
+  seeds: [11, 23, 37, 41, 53, 61, 67, 71, 79, 83]
+  dev_seed: 7            # used only by hyperparameter tuning and overhead fitting
+  is_smoke: false
+  device: auto           # auto | cpu | cuda
+  save_checkpoints: true
+
+paths:
+  raw: data/raw
+  interim: data/interim
+  processed: data/processed
+  results: results
+
+data:
+  wustl:
+    csv: wustl/wustl-ehms-2020.csv
+    label_column: Label
+    # Label is derived from the source MAC, so every identifier must be removed.
+    identifier_columns: [SrcAddr, DstAddr, Sport, Dport, SrcMac, DstMac, Packet_num]
+    drop_columns: ["Attack Category", Dir, Flgs]
+    biometric_columns: [Temp, SpO2, Pulse_Rate, SYS, DIA, Heart_rate, Resp_Rate, ST]
+    use_biometrics_for_detection: false
+    test_size: 0.2
+    val_size: 0.1
+  ciciomt2024:
+    root: ciciomt2024
+    val_size: 0.1
+    max_train_per_class: 50000
+    drop_columns: []
+    dedupe: true
+  preprocessing:
+    signed_log: true     # deterministic, so it cannot leak test information
+    clip: 10.0
+
+augment:
+  target_ratio: 1.0      # every minority class is raised to ratio x majority count
+  smote_k: 5
+  floor_ratio: 0.1       # synthetic rows for every class, as a fraction of the largest class
+  filter_confidence: 0.0 # 0 disables filtering; otherwise the minimum softmax score of the target class
+
+rf:
+  n_estimators: 200
+  max_depth: null
+  min_samples_leaf: 1
+  max_features: 0.4      # dev-seed validation: 0.9780 vs 0.9767 at 0.2 and 0.9758 at 0.3
+  class_weight: none     # none | balanced | balanced_subsample
+
+gbdt:
+  # Histogram gradient boosting. Its own feature binning is the tree counterpart of the
+  # piecewise-linear encoding the neural detectors receive, so this is the strongest
+  # axis-aligned baseline for the encoding comparison.
+  max_iter: 200          # dev-seed validation: 0.9767 vs 0.9762 at 400
+  learning_rate: 0.1     # 0.9767 vs 0.9761 at 0.05 and 0.8287 at 0.2
+  max_leaf_nodes: 31     # 0.9767 vs 0.9755 at both 63 and 127
+  min_samples_leaf: 5    # 0.9770, the best of eleven candidates, vs 0.9767 at 20
+  l2_regularization: 0.0 # 0.9767 vs 0.9765 at 1.0
+  max_bins: 255          # 0.9767 vs 0.9694 at 63; coarser binning hurts the trees as well
+  class_weight: none     # none | balanced; balanced reached only 0.9721, as for the RF
+
+classifier:
+  hidden: [256, 128]
+  dropout: 0.1
+  norm: layer            # none | layer | batch
+  embedding: ple         # none | ple (piecewise-linear encoding of numeric features)
+  embedding_bins: 32     # dev-seed validation: 0.9711 vs 0.9698 at 16 bins and 0.9594 at 8
+  lr: 0.001
+  lr_schedule: plateau   # none | cosine | plateau
+  lr_factor: 0.5
+  lr_patience: 3
+  min_lr: 0.00001
+  weight_decay: 0.00001
+  batch_size: 512
+  max_epochs: 150
+  patience: 15
+  focal_gamma: 2.0
+
+gan:
+  noise_dim: 64
+  g_hidden: [256, 256]
+  d_hidden: [256, 128]
+  iterations: 4000
+  n_critic: 3
+  batch_size: 256
+  lr_g: 0.0002
+  lr_d: 0.0002
+  betas: [0.5, 0.9]
+  gp_weight: 10.0
+  lambda_cls: 2.0        # dev-seed validation: 0.9679 vs 0.9672 at 1.0 and 0.9664 at 4.0
+  ema_decay: 0.995
+  d_norm: layer          # none | layer; LayerNorm is the norm recommended for WGAN-GP critics
+  freeze_spectral_norm: true   # fold spectral normalisation into the weights before fine-tuning
+
+transmission:
+  key_bits: 64
+  code_dim: 16
+  hidden: [128, 128]
+  eve_hidden: [256, 256, 128]
+  iterations: 6000
+  warmup_iterations: 1000   # reconstruction only, before the adversary term starts
+  eve_steps: 2
+  batch_size: 256
+  lr: 0.001
+  lambda_rec: 1.0
+  lambda_eve: 1.0
+  tau: 1.0               # mean-guess MSE on standardised payload
+  attack_epochs: 150     # post-training eavesdropper
+  attack_patience: 15
+  tamper_trials: 1000
+  trace_points: 400
+
+overhead:
+  repetitions: 2000
+  warmup: 200
+
+tuning:                  # validation data of dev_seed only
+  detection:
+    gan.lambda_cls: [0.5, 1.0, 2.0]
+  transmission:
+    transmission.lambda_eve: [0.5, 1.0, 2.0]
+
+decision:
+  # Multiclass prior-adjustment weights searched on validation data; 0 is plain argmax.
+  # Same grid for every method, the multiclass counterpart of the binary threshold search.
+  logit_lambdas: [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0]
+
+statistics:
+  alpha: 0.05
